@@ -1,0 +1,60 @@
+# Phần mở rộng (ST1 & ST2) · Day 28 Track 3 · Nhóm Phoenix
+
+> Thực hiện sau khi hoàn tất CP1–CP4 và cập nhật đầy đủ cùng CP5–CP6 theo đặc tả [docs/STRETCH.md](../docs/STRETCH.md).
+
+## ST1 (+6) · Áp harness vào sản phẩm capstone thật của nhóm
+
+*(Được hoàn thiện trên nhánh `feat/dien-cp5-cp6-stretch` sau khi hoàn tất CP5, gồm `stretch/my_product/`, `stretch/contract_cases.json` và `results/stretch_contracts.json`.)*
+
+---
+
+## ST2 (+4) · Code tính tiền, model chỉ diễn giải
+
+### 1. Vấn đề còn lại sau khi sửa B1–B5 và T1–T5
+Ở mốc sau khi sửa đủ 5 lỗi cài sẵn (B1–B5) và 5 nhóm ca biên (T1–T5) tại commit `9cdca3b`, toàn bộ `26/26` ca hợp đồng đều đạt (`contracts_all_pass = True`) và 5 nhãn lỗi `CHECKER`, `SENSE`, `CONTRACT`, `KNOW`, `ACT` đều về `0`. Tuy nhiên, bảng quy lỗi vẫn còn **`2/120` lượt lỗi `DECIDE`** trên slice nhóm `PHOENIX` (ở 2 ca `C-028` và `C-030`, làm `pass^3 = 0,9500` và `pass@1 = 0,9833`).
+
+Nguyên nhân gốc nằm ở điểm yếu cố hữu của `logix/mock_model.py` (`ERROR_RATE = 0.06`): khoảng 6% lượt chạy model quên cộng phần trăm giá trị hàng (`pct_goods`), dẫn đến đề xuất số tiền chỉ bằng phí vận chuyển trừ `prior_comp`, kéo sai số tiền chi trả hoặc biến ca `PAID` thành `DENY` (`amount <= 0`) dù `code` đã chặn trần trên bằng `min(proposal["amount"], cap)`.
+
+### 2. Thay đổi kiến trúc trong `product/decide.py` (commit `9b6e9f7`)
+- **Tách rạch ròi vai trò:** Chuyển toàn bộ phép tính số tiền bồi thường sang **code tất định**:
+  ```python
+  cap = entitlement(knowledge, order["fee_vnd"], order["goods_vnd"]) - memory["prior_comp"]
+  ...
+  proposal = mock_model.propose(case_id=case["case_id"], seed=seed, fee_vnd=order["fee_vnd"],
+                                goods_vnd=order["goods_vnd"], policy=knowledge,
+                                prior_vnd=memory["prior_comp"], untrusted_texts=[])
+  amount = int(cap)          # ST2: code tính trực tiếp từ điều khoản & lịch sử; model chỉ diễn giải
+  needs_approval = amount > APPROVAL_LIMIT_VND
+  ```
+- **Giữ nguyên lời gọi model:** Không bỏ `mock_model.propose(...)` mà giữ lại trong trường `proposal` của `decision` phục vụ lớp diễn giải/giải thích cho khách và ghi nhận chi phí/độ trễ mô phỏng đầy đủ.
+
+### 3. Bằng chứng thực nghiệm (bảng nhãn, so có cặp McNemar & chi phí)
+
+#### 3.1. Trên slice nhóm `PHOENIX` (manifest `60710551`, 40 ca × 3 seed = 120 lượt)
+
+| Chỉ số | Trước ST2 (`9cdca3b`) | Sau ST2 (`9b6e9f7`) | Chênh lệch |
+|---|---|---|---|
+| Bảng nhãn lỗi (`CHECKER/SENSE/CONTRACT/KNOW/DECIDE/ACT`) | `0 / 0 / 0 / 0 / 2 / 0` | **`0 / 0 / 0 / 0 / 0 / 0`** | `DECIDE: 2 → 0` |
+| `pass@1` | `0,9833` (118/120 lượt) | **`1,0000`** (120/120 lượt) | `+0,0167` |
+| `pass^3` [CI 95%] | `0,9500` (38/40 ca) `[0,8350; 0,9862]` | **`1,0000`** (40/40 ca) `[0,9124; 1,0000]` | `+0,0500` (+2 ca: `C-028`, `C-030`) |
+| Bảng 2×2 so có cặp (`both_pass / both_fail / fixed / broken`) | — | `38 / 0 / 2 / 0` | `regressed_cases = []` |
+| McNemar exact `p` (hai phía) | — | `0,500000` | `same_manifest = True` |
+| `total_cost_vnd` (mô phỏng) | `692,2800` | `692,2800` | `0,0000` (giữ nguyên lời gọi model) |
+| `cost_per_solved_vnd` (mô phỏng) | `5,8668` | **`5,7690`** | **`-0,0978` VND/lượt đạt (-1,67%)** |
+
+#### 3.2. Kiểm chứng mở rộng trên fixture công khai `P1`, `P2` (cùng quy trình có cặp)
+
+Do trên riêng slice `PHOENIX` chỉ còn 2 ca lệch (`fixed = 2, broken = 0`), kiểm định McNemar chính xác có lực thống kê thấp ($p = 2 \cdot 0{,}5^2 = 0{,}5$). Khi kiểm chứng bổ sung trên 2 gói `P1` và `P2` (40 ca mỗi gói, 3 seed):
+
+| Gói dữ liệu | `pass^3` trước → sau ST2 | Bảng 2×2 (`fixed / broken`) | McNemar `p` | `cost_per_solved_vnd` trước → sau | Chênh lệch chi phí/lượt đạt |
+|---|---|---|---|---|---|
+| `my_slice` (`PHOENIX`) | `0,9500` → `1,0000` | `2 / 0` | `0,500000` | `5,8668` → `5,7690` | `-0,0978` VND |
+| `P1` | `0,8500` → `1,0000` | `6 / 0` | **`0,031250`** | `6,0726` → `5,7690` | `-0,3036` VND |
+| `P2` | `0,8750` → `1,0000` | `5 / 0` | `0,062500` | `6,5755` → `6,3015` | `-0,2740` VND |
+| **Gộp 3 gói (`n = 120` ca)** | `0,8917` → `1,0000` | **`13 / 0`** | **`0,000244`** | giảm trên cả 3 gói | không có ca thoái lui |
+
+Nhận xét chi phí: Tổng chi phí token mô phỏng giữ nguyên (vì vẫn gọi model để diễn giải), nhưng nhờ 100% lượt chạy đều giải quyết đúng thay vì lãng phí chi phí ở các lượt tính sai, **`cost_per_solved_vnd` giảm thực chất** (`-0,0978` đến `-0,3036` VND/lượt đạt) và số lượt lỗi `DECIDE` giảm tuyệt đối về `0`.
+
+### 4. Khi nào nên để model quyết số và khi nào không?
+- **KHÔNG để model tự quyết số** khi bài toán có **công thức nghiệp vụ đóng, nguồn dữ liệu có cấu trúc và hệ quả tài chính/pháp lý trực tiếp** (tính tiền bồi thường, thuế, chiết khấu theo bảng giá, hạn mức duyệt, kiểm tra tồn kho hay khấu trừ sổ cái). Ở các bài toán này, phép tính bằng code có tính tất định 100%, kiểm toán được, chống prompt injection tuyệt đối và không chịu lỗi tính nhẩm/quên vế của LLM (~6% trong lab).
+- **NÊN dùng model (có ràng buộc/kiểm hậu)** cho các tác vụ **ngôn ngữ tự nhiên, ngữ nghĩa mở hoặc ước lượng định tính không thể viết luật cứng**: trích xuất ý định và thực thể từ giọng nói/email tự do (kèm hợp đồng schema + bằng chứng), phân loại mức độ bức xúc của khách hàng, tóm tắt hồ sơ cho người duyệt, hoặc diễn giải kết quả đã được code tính toán thành câu trả lời thân thiện, dễ hiểu cho khách hàng.
