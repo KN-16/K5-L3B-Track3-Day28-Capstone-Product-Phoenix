@@ -38,4 +38,4 @@ python stretch/run_stretch.py
 ## Video dự phòng
 
 <!-- Link video quay nhịp 2 và nhịp 3 (Drive/YouTube không công khai...). -->
-_(điền)_
+- Video dự phòng (Nhịp 2 `C-006`, Nhịp 3 `C-030`, `run.py all`, `evaluate.py`, thời lượng ≤ 6 phút): https://drive.google.com/file/d/15A6NIfAle3Boi1660LDnirAtEbao17bD/view?usp=sharing
