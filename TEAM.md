@@ -1,11 +1,13 @@
 # Thành viên và phân công · Day 28 Track 3
 
-- Tên nhóm:
-- Mã nhóm (ghi giống hệt trong `TEAM.txt`):
+- Tên nhóm: Phoenix
+- Mã nhóm (ghi giống hệt trong `TEAM.txt`): PHOENIX
 
 | Họ và tên | MSHV | Vai | Phần việc |
 | --- | --- | --- | --- |
-| | | | |
+| Lê Nguyễn Anh Khôi (Trưởng nhóm · MSHV đầy đủ: 2A202603755) | 202603755 | P1, P3 | Nhánh `feat/khoi-cp0-cp1-cp2-cp3`: CP0 (`TEAM.md`, `TEAM.txt`, `gen-data`, 5 dự đoán), CP1 (`starter/contracts.py`), CP2 (`starter/full_chain.py`), CP3 (`starter/attribution.py`, tag `quyloi-d28`) |
+| Lê Nguyễn Anh Nhân (Thành viên · MSHV đầy đủ: 2A202603838) | 202603838 | P4, P2 | Nhánh `feat/nhan-cp4-fixes-st2`: kiểm đầu vào sau `quyloi-d28`, CP4 (`starter/compare.py`, sửa B1–B5 mỗi lỗi một commit và ca biên T1–T5 trong `product/`), mở rộng ST2 |
+| Đinh Phúc Diên (Thành viên · MSHV đầy đủ: 2A202603876) | 202603876 | P5 | Nhánh `feat/dien-cp5-cp6-stretch`: kiểm đầu vào sau CP4, CP5 (`starter/readiness.py`, `READINESS.md`), mở rộng ST1, CP6 (`DEMO_SCRIPT.md`, hoàn thiện hồ sơ, tổng kiểm định và tag `nop-d28`) |
 
 | Mã | Vai | Dẫn chặng | Việc chính |
 | --- | --- | --- | --- |
