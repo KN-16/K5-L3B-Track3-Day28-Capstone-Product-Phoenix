@@ -26,11 +26,11 @@
 
 | | Bản v0 | Bản cuối |
 |---|---|---|
-| pass@1 | _(điền)_ | _(điền)_ |
-| pass^3 [CI 95%] | _(điền)_ | _(điền)_ |
-| pass^3 ca đúng / thiếu / độc | _(điền)_ | _(điền)_ |
-| Chi phí trên mỗi lượt đạt (VND, mô phỏng) | _(điền)_ | _(điền)_ |
-| Độ trễ p50 / p95 (ms, mô phỏng) | _(điền)_ | _(điền)_ |
+| pass@1 | 0,5250 (63/120 lượt) | _(điền)_ |
+| pass^3 [CI 95%] | 0,5250 (21/40 ca) [0,3750; 0,6706] | _(điền)_ |
+| pass^3 ca đúng / thiếu / độc | 0,4800 (12/25) / 1,0000 (8/8) / 0,1429 (1/7) | _(điền)_ |
+| Chi phí trên mỗi lượt đạt (VND, mô phỏng) | 10,5971 | _(điền)_ |
+| Độ trễ p50 / p95 (ms, mô phỏng) | 1651,0 / 2465,0 | _(điền)_ |
 
 - So với dự đoán 1, lỗi cộng dồn thể hiện ở đâu: _(điền)_
 
@@ -38,13 +38,13 @@
 
 | Nhãn | Bản v0 | Sau lần sửa 1 | Bản cuối |
 |---|---|---|---|
-| SENSE | _(điền)_ | _(điền)_ | _(điền)_ |
-| CONTRACT | _(điền)_ | _(điền)_ | _(điền)_ |
-| KNOW | _(điền)_ | _(điền)_ | _(điền)_ |
-| DECIDE | _(điền)_ | _(điền)_ | _(điền)_ |
-| ACT | _(điền)_ | _(điền)_ | _(điền)_ |
+| SENSE | 12 | _(điền)_ | _(điền)_ |
+| CONTRACT | 6 | _(điền)_ | _(điền)_ |
+| KNOW | 6 | _(điền)_ | _(điền)_ |
+| DECIDE | 12 | _(điền)_ | _(điền)_ |
+| ACT | 21 | _(điền)_ | _(điền)_ |
 
-- `first_fix` của bản v0 = _(điền)_. Nhóm có theo không, vì sao: _(điền)_
+- `first_fix` của bản v0 = `ACT` (`21 / 1 = 21,0`, cao nhất so với `SENSE = 12/1 = 12,0`, `CONTRACT = 6/1 = 6,0`, `DECIDE = 12/3 = 4,0`, `KNOW = 6/2 = 3,0`). Nhóm có theo không, vì sao: _(điền)_
 - Một lỗi bị lỗi phía trước che, chỉ lộ ra sau khi sửa: _(điền)_
 
 ## 5. Sửa lỗi và so có cặp (CP4)
