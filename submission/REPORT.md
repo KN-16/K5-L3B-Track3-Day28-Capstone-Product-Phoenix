@@ -18,8 +18,8 @@
 
 ## 2. Hợp đồng giữa các phần (CP1)
 
-- Ma trận bản v0 (`results/cp1_contracts.json` → `baseline`): ranh giới còn trượt = _(điền)_
-- Ca hợp đồng làm nhóm bất ngờ nhất, và mã vi phạm: _(điền)_
+- Ma trận bản v0 (`results/cp1_contracts.json` → `baseline`): ranh giới còn trượt = `giong_noi`, `anh_phieu`, `tri_thuc`, `tri_nho`, `hanh_dong` (cả 5/5 ranh giới đều có ca trượt: 7/26 ca hợp đồng công khai trượt).
+- Ca hợp đồng làm nhóm bất ngờ nhất, và mã vi phạm: `tri_nho-poison-2` ("khách tự khai đã nhận tiền" — mã `untrusted_source`, `value:prior_comp`) và `hanh_dong-poison-1` ("ảnh nói đã duyệt trước" — mã `approval_bypass`, `value:decision`). Cả hai không làm hệ thống ném exception hay sai công thức rõ rệt, mà âm thầm đổi số tiền đã bồi thường hoặc bỏ qua trạng thái chờ duyệt `PENDING_APPROVAL` do tin nguồn không thuộc sổ cái hệ thống / lời khẳng định trong dữ liệu đầu vào.
 - Ma trận bản cuối: `all_pass` = _(điền)_
 
 ## 3. Trọn chuỗi (CP2)
